@@ -4,22 +4,6 @@ import type { JobStatus } from "../../types";
 import type { ResilientNotionClient } from "./client";
 import { extractRichText, type RichTextItem, toDateString } from "./helpers";
 
-export async function checkDuplicateUrl(
-  client: ResilientNotionClient,
-  databaseId: string,
-  url: string,
-): Promise<boolean> {
-  const response = await client.databases.query({
-    database_id: databaseId,
-    filter: {
-      property: "URL",
-      url: { equals: url },
-    },
-    page_size: 1,
-  });
-  return response.results.length > 0;
-}
-
 export async function checkRecentApplication(
   client: ResilientNotionClient,
   databaseId: string,
@@ -189,59 +173,6 @@ export async function queryJobsWithApplicationDateNotStatus(
   } while (cursor);
 
   return results;
-}
-
-export async function queryJobsByCompany(
-  client: ResilientNotionClient,
-  databaseId: string,
-  company: string,
-): Promise<Array<{ title: string; url: string }>> {
-  const results: Array<{ title: string; url: string }> = [];
-  let cursor: string | undefined;
-
-  do {
-    const response = await client.databases.query({
-      database_id: databaseId,
-      filter: {
-        property: "Company",
-        rich_text: { equals: company },
-      },
-      start_cursor: cursor,
-    });
-
-    for (const page of response.results) {
-      if (!("properties" in page)) continue;
-      const titleProp = page.properties["Job Title"];
-      const title =
-        titleProp?.type === "title" ? extractRichText(titleProp.title as RichTextItem[]) : "";
-      const urlProp = page.properties.URL;
-      const rawUrl = urlProp?.type === "url" ? urlProp.url : null;
-      const url = typeof rawUrl === "string" ? rawUrl : "";
-      if (title) results.push({ title, url });
-    }
-
-    cursor = response.has_more ? (response.next_cursor ?? undefined) : undefined;
-  } while (cursor);
-
-  return results;
-}
-
-export async function queryCompanyBlocked(
-  client: ResilientNotionClient,
-  databaseId: string,
-  company: string,
-): Promise<boolean> {
-  const response = await client.databases.query({
-    database_id: databaseId,
-    filter: {
-      and: [
-        { property: "Company", rich_text: { equals: company } },
-        { property: "Status", select: { equals: "Company Blocked" } },
-      ],
-    },
-    page_size: 1,
-  });
-  return response.results.length > 0;
 }
 
 export async function queryJobsScrapedBefore(

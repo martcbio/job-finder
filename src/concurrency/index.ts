@@ -6,7 +6,6 @@ export { CircuitBreaker, CircuitBreakerOpenError } from "./circuitBreaker";
 export { RateLimiter } from "./rateLimiter";
 export type { RetryOptions } from "./retry";
 export {
-  isRetryableAts,
   isRetryableJina,
   isRetryableLLM,
   isRetryableNotion,
@@ -29,4 +28,3 @@ export const notionBreaker = new CircuitBreaker(5, 60_000);
 // 100 req/min ceiling is well below documented per-host limits but keeps us polite.
 export const atsApiSemaphore = new Semaphore(8);
 export const atsApiRateLimiter = new RateLimiter(100 / 60, 5);
-export const atsApiBreaker = new CircuitBreaker(5, 30_000);
